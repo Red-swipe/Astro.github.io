@@ -5,6 +5,11 @@ var grid = 16;
 var count = 0;
 var score = 0;
 var max = 0;
+var gameStarted = false;
+
+// Initialize scores
+document.getElementById('score').innerHTML = '&nbsp;' + score;
+document.getElementById('high').innerHTML = '&nbsp;' + max;
 
 var snake = {
   x: 160,
@@ -29,8 +34,23 @@ var food = {
 function getRandomInt(min, max) {
   return Math.floor(Math.random() * (max - min)) + min;
 }
+
+function showStartScreen() {
+  context.fillStyle = 'white';
+  context.font = '20px cursive';
+  context.textAlign = 'center';
+  context.fillText('Press any Arrow Key to Start', canvas.width / 2, canvas.height / 2);
+}
+
 // game loop
 function loop() {
+  if (!gameStarted) {
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    showStartScreen();
+    requestAnimationFrame(loop);
+    return;
+  }
+
   requestAnimationFrame(loop);
   // slow game loop to 15 fps instead of 60 (60/15 = 4)
   if (++count < 4) {
@@ -76,7 +96,7 @@ function loop() {
       snake.maxCells++;
       score += 1;
       document.getElementById('score').innerHTML = '&nbsp;' + score;
-      // canvas is 400x400 which is 25x25 grids 
+      // canvas is 400x400 which is 25x25 grids
       food.x = getRandomInt(0, 25) * grid;
       food.y = getRandomInt(0, 25) * grid;
     }
@@ -98,16 +118,23 @@ function loop() {
         food.x = getRandomInt(0, 25) * grid;
         food.y = getRandomInt(0, 25) * grid;
         document.getElementById('high').innerHTML = '&nbsp;' + max;
+        document.getElementById('score').innerHTML = '&nbsp;' + score;
+        gameStarted = false;
       }
     }
   });
 }
 // listen to keyboard events to move the snake
 document.addEventListener('keydown', function (e) {
-  // prevent snake from backtracking on itself by checking that it's 
+  // prevent snake from backtracking on itself by checking that it's
   // not already moving on the same axis (pressing left while moving
   // left won't do anything, and pressing right while moving left
   // shouldn't let you collide with your own body)
+
+  if ([37, 38, 39, 40].indexOf(e.which) > -1) {
+    e.preventDefault();
+    gameStarted = true;
+  }
 
   // left arrow key
   if (e.which === 37 && snake.dx === 0) {
